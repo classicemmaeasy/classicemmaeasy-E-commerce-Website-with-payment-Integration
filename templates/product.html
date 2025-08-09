@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+
+        <br><br>
+ <!-- About Section-->    
+        <div class="container">
+              
+    <div class="card mb-3">
+  <div class="row g-0">
+    <div class="col-md-4">
+        &nbsp;
+      <img src="{{ product.image.url }}" class="img-fluid rounded-start" alt="...">
+    </div>
+    <div class="col-md-8">
+      <div class="card-body">
+        <h5 class="card-title">{{ product.name }}</h5>
+        <p class="card-text">{{ product.description }}</p>
+        <p class="card-text"><small class="text-body-secondary">{{ product.updated_time }}</small></p>
+         {% if product.is_sale %}
+           <div class="d-flex small text-warning mb-2">
+                        <div class="bi-star-fill"></div>
+                        On_sale <div class="bi-star-fill"></div>
+                        </div>
+                                    ${{ product.sale_price }} <br><br>
+                                    <strike> ${{ product.price }} </strike><br>                      
+                                </div>
+         {% else %}
+            ${{ product.price }} <br><br> 
+            ID: {{ product.pk }}<br><br>
+         {% endif %}
+        &nbsp;<a href="{% url 'home' %}" class="btn btn-secondary">Home</a>
+        <button type="button" value="{{ product.pk }}" class="btn btn-primary" id="add-cart">Add to Cart</button>
+      </div>
+      &nbsp;
+    </div>
+  </div>
+</div>
+        </div><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+
+
+<script>
+// check if button is clicked
+$(document).on('click', '#add-cart', function(e){
+    e.preventDefault();
+    $.ajax({ //send data to backend of server without refreshing the page
+        type: 'POST',
+        url: '{% url 'cart_add' %}',
+        dataType: 'json',
+        data: {
+            product_id : $('#add-cart').val(),//cart value maybe 1,2 or 3,
+            csrfmiddlewaretoken: '{{ csrf_token }}',
+            action: 'post'
+        },
+
+        success: function(json){
+            console.log(json)
+        },
+        error: function(xhr, errmsg, err){
+
+        }
+    });
+});
+</script>
+
+{% endblock %}
